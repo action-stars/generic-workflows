@@ -27,11 +27,6 @@ on:
         type: boolean
         required: false
         default: false
-      markdownlint:
-        description: DEPRECATED - If markdownlint should be run.
-        type: boolean
-        required: false
-        default: false
 
 jobs:
   validate:
@@ -95,9 +90,9 @@ jobs:
             done
           fi
 
-          if [[ -n "$(git status --porcelain --untracked-files=no)" ]]
-          then
-            echo "Documentation not up to date; please run auto-doc and commit changes!" >&2
+          if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+            git diff
+            echo "::error::Documentation not up to date; please run auto-doc and commit changes!" >&2
             exit 1
           fi
 
@@ -115,7 +110,3 @@ jobs:
 
           # shellcheck disable=SC2038
           find . -type f -name "*.sh" | xargs --no-run-if-empty -n1 shellcheck
-
-      - name: Run markdownlint check
-        uses: DavidAnson/markdownlint-cli2-action@21c1be1b93ad9ed58fa840aacc3f279cde2a72ff # v24.2.0
-        if: inputs.markdownlint
