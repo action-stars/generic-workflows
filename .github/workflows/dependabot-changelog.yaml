@@ -25,7 +25,7 @@ jobs:
           scope: ${{ github.repository}}
           identity: actions-pr
       - name: Changelog
-        uses: crambl/dependabot-changelog-writer@478f44ae023312b697349f9d12b646936020936f # v1.3.1
+        uses: crambl/dependabot-changelog-writer@d19d46eb7e82ea0d29d4d9ab7c95c3cbfe62fa91 # v1.4.0
         with:
           push-token: ${{ steps.sts.outputs.token }}
           duplicate-entry-strategy: append
