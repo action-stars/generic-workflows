@@ -26,7 +26,6 @@ on:
         description: Comma separated list of artifact path to be uploaded to the release; this supports globs.
         type: string
         required: false
-        default: ""
       generate_release_notes:
         description: Whether to generate release notes or use the changelog.
         type: boolean

@@ -19,7 +19,7 @@ jobs:
     name: Workflow
     uses: ./.github/workflows/validate-gh-workflows.yaml
     with:
-      auto_doc: true
+      actdoc: true
       shellcheck: true
       yamlfmt: true
       rumdl: true
