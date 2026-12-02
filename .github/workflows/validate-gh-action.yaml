@@ -3,11 +3,15 @@ name: Validate GitHub Action
 on:
   workflow_call:
     inputs:
-      auto_doc:
-        description: If auto-doc should be run.
+      actdoc:
+        description: If actdoc should be run.
         type: boolean
         required: false
         default: false
+      actdoc_script:
+        description: The script to run actdoc.
+        type: string
+        required: false
       shellcheck:
         description: If shellcheck should be run.
         type: boolean
@@ -66,18 +70,33 @@ jobs:
         run: |
           set -euo pipefail
 
-          ghactl tool install --owner tj-actions --repo auto-doc --version latest
+          ghactl tool install --owner fredrikbakken --repo actdocs-rs --version latest
           ghactl tool install --owner google --repo yamlfmt --version latest
 
-      - name: Run auto-doc check
-        if: inputs.auto_doc
+      - name: Run actdoc check
+        if: inputs.actdoc
+        env:
+          INPUT_ACTDOC_SCRIPT: ${{ inputs.actdoc_script }}
         run: |
           set -euo pipefail
 
-          auto-doc --colMaxWords 100 --repository ${{ github.repository }} --filename "${{ steps.setup.outputs.action_file }}"
-          if [[ -n "$(git status --porcelain --untracked-files=no)" ]]
-          then
-            echo "Documentation not up to date; please run auto-doc and commit changes!" >&2
+          if [[ -n "${INPUT_ACTDOC_SCRIPT}" ]]; then
+            ${INPUT_ACTDOC_SCRIPT}
+          else
+            action_path="./action.yml"
+            readme_path="./README.md"
+
+            docs_file="$(mktemp)"
+            actdocs generate --omit "${action_path}" >"${docs_file}"
+
+            sed -i -e "/actdocs:start/,/actdocs:end/c\<!-- actdocs:start -->\n\n<!-- actdocs:end -->" "${readme_path}"
+            sed -i "/actdocs:start/r ${docs_file}" "${readme_path}"
+            rm -f "${docs_file}"
+          fi
+
+          if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+            git diff
+            echo "::error::Documentation not up to date; please run actdoc and commit changes!" >&2
             exit 1
           fi
 
